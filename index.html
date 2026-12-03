@@ -1082,7 +1082,7 @@ body.rep-standalone .vet-paper{max-width:820px;margin:0 auto;border-radius:10px}
 </div>
 
 <script>
-const APP_VERSION = '3.10';
+const APP_VERSION = '3.11';
 const VERSION_URL = 'version.json';
 
 const ACT = {
@@ -1134,7 +1134,18 @@ function cmpVer(a,b){
   }
   return 0;
 }
+// v3.11: il controllo riparte anche quando l'app torna in primo piano (ripresa dalla memoria), al massimo ogni UPDATE_CHECK_MIN minuti
+const UPDATE_CHECK_MIN=5;
+let lastUpdateCheck=0;
+function checkUpdateOnResume(){
+  if(document.visibilityState!=='visible') return;
+  if(Date.now()-lastUpdateCheck < UPDATE_CHECK_MIN*60000) return;
+  checkUpdate();
+}
+document.addEventListener('visibilitychange',checkUpdateOnResume);
+window.addEventListener('pageshow',e=>{ if(e.persisted) checkUpdateOnResume(); });
 async function checkUpdate(){
+  lastUpdateCheck=Date.now();
   try{
     const ctrl=new AbortController();
     const to=setTimeout(()=>ctrl.abort(),6000);
